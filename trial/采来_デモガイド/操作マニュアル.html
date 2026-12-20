@@ -1,0 +1,74 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采来｜shop01 の承認から実行結果の確認まで</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163243;background:#f4f5ef;font:17px/1.8 'Yu Gothic UI',Meiryo,sans-serif}main,nav{max-width:960px;margin:auto;padding:22px}nav,header{background:#123745;color:white}nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}nav a{color:white}nav b{margin-right:auto;letter-spacing:.15em}h1,h2,h3{line-height:1.4;margin:.5em 0}h1{font-size:clamp(28px,5vw,46px)}h2{font-size:26px}h3{font-size:20px}section{padding:24px 0;border-top:1px solid #bbcbc8}strong,a{color:#00665e}a{ text-underline-offset:4px}small{letter-spacing:.09em;font-weight:bold;color:#00665e}aside{padding:14px 20px;background:#fff2d5;border-left:5px solid #e69829}article{background:white;padding:20px;margin:14px 0;border-radius:10px}code{overflow-wrap:anywhere;background:#e3ece9;padding:2px 5px}button,.link{background:#00665e;border:0;border-radius:6px;color:white;font:inherit;font-weight:bold;padding:9px 18px;cursor:pointer;text-decoration:none;display:inline-block}textarea{width:100%;height:205px;font:15px/1.65 Meiryo;display:block;margin:12px 0;padding:12px;border:1px solid #7e9596}li{margin:8px 0}p{margin:8px 0}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere} @media print{body{font:10pt/1.6 Meiryo;background:white}header,nav{background:white;color:black}button,nav a,.link,textarea{display:none}article,aside,li{break-inside:avoid}section,article{padding:6px}#steps{break-before:page}main,nav{padding:0}h1{font-size:22pt}h2{font-size:16pt}h3{font-size:12pt}}
+section{scroll-margin-top:16px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:10px 12px;text-align:right;border-bottom:1px solid #ceddd8}th:first-child,td:first-child{text-align:left}thead{background:#163b49;color:white}tbody tr:last-child{background:#e1f2eb;font-weight:bold}pre{background:#e4eeec;padding:12px;border-radius:6px;font-size:.92em}code{word-break:break-word}a:focus-visible{outline:3px solid #e69728} @media(max-width:560px){main,article{padding:12px}th,td{font-size:14px;padding:8px 4px}}@media print{#steps{break-before:auto}#results{break-before:page}table{break-inside:avoid}thead{color:black}h2,h3{break-after:avoid}}
+</style>
+<header><nav><b>采来　/　Windows 試用版</b><a href="#start">起動</a><a href="#steps">承認</a><a href="#later">AI開発</a><a href="#zip">ZIP展開</a><a href="#results">結果確認</a><a href="#end">終了</a></nav></header>
+<main><small>操作マニュアル　/　shop01　文具店の商品別売上集計</small>
+<h1>第2版の承認から、売上の確認まで</h1>
+<p>4件の注文のうち、ペン3本が保留中です。販売が確定したとき、注文総額と売上がそれぞれどう変わるかを確認します。</p>
+<article><h2>今回のデモを振り返る</h2>
+<p>デモ環境では <strong>shop01 の第3版</strong>を作成し、展開後に2回実行しました。このリポジトリには架空の入力例と集計見本を収録しています。登録済みの作業や生成済みのZIPは含みません。</p>
+<p><a class="link" href="#results">2回の実行結果を比較する ↓</a>　<a href="#zip">展開済みの場所を見る</a></p>
+<p>説明だけの場合は<a href="文具店/デモ.html" target="_blank" rel="noopener">ブラウザーで集計見本を開く</a>と、試用版を操作せずに同じ数字の変化を示せます。</p></article>
+<aside>以下はWindows試用版での操作記録です。役割切替は模擬操作です。架空データだけを使用してください。</aside>
+<section id="start"><small>01　準備</small><h2>試用版を起動する</h2>
+<ol><li><a href="../README.md">試用版の準備手順</a>に従って環境を用意し、<code>trial/采来_試用版</code> を開きます。</li>
+<li>「<b>采来を開く.pyw</b>」をダブルクリックします。</li>
+<li>操作パネルの「<b>起動</b>」を押します。Edge に役割選択が表示されたら準備完了です。すでに起動中なら、既存のパネルの「画面を開く」を使います。</li></ol>
+<p>操作パネルは開いたままにします。作業は Edge の「共通WBS」で進めます。パネルの「demo01専用」ボタンは今回使いません。</p>
+<p>必要な環境は Windows、Python と Tk、Edge、QuickJS です。AI処理にはPC内の Ollama と qwen2.5:7b を使います。稼働用の App は操作しません。</p></section>
+<section id="steps"><small>02　共通WBS　/　承認者（qa）</small><h2>提出された第2版を承認する</h2>
+<ol><li>役割選択で「承認者」を選びます。別の役割で開いている場合は、未提出の入力がないことを確認し、画面上部の「役割を切り替える」を使います。</li>
+<li>操作ガイドで <code>shop01</code> を選び、「作業カードへ」を押します。今回の承認前の表示は「<b>dev ／ 第2版　承認待ち</b>」でした。作業名は「文具店の商品別売上集計」です。</li>
+<li><a href="文具店/依頼文.txt">依頼文</a>の S1～S3 を読みます。件数と総額は保留を含む全行、商品別の実績は販売済の行だけを対象とし、商品順に並べます。</li>
+<li>対象と条件を確認し、「<b>この版を承認</b>」を一度押して保存完了を待ちます。今回は「<strong>第3版　依頼承認済み</strong>」に変わりました。</li></ol>
+<p>承認すると版番号が進みます。承認だけでAI開発は始まりません。</p></section>
+<section id="later"><small>03　共通WBS　/　担当者（dev）</small><h2>承認済みの第3版でAI開発とZIP作成を行う</h2>
+<ol><li>画面上部の「役割を切り替える」から「担当者」を選びます。切替後に別の作業が選ばれていたら、操作ガイドで <code>shop01</code> を選び直します。</li>
+<li>「開発欄へ」を押し、作業名とボタンの「shop01 第3版」を確認します。予定登録は任意です。</li>
+<li>「<b>AI開発・試験・ZIP作成</b>」を一度だけ押します。組み込み試験も続けて実行されます。処理中は起動パネルを閉じず、完了表示を待ちます。作成済みの確認が出たら再作成をキャンセルします。</li></ol>
+<article><h3>今回の完了表示</h3><p><strong>3件合格</strong>　AI条件抽出・集計テンプレート　／　28.89秒</p>
+<p>AIが集計条件を読み取り、集計テンプレートを使って作成しました。ここでの3件は、後述する試用画面での手動実行2回とは別です。</p>
+<p>成果物名　<code>WBS-29a28d1b0bd4.zip</code></p></article></section>
+<section id="zip"><small>04　操作パネル　/　エクスプローラー</small><h2>成果物を展開し、試用画面を開く</h2>
+<ol><li>操作パネルの「<b>成果物フォルダーを開く</b>」を押します。Delivery 内で完了表示と同じ名前のZIPを選びます。更新日時だけで選ぶと別の作業のZIPを開くおそれがあります。</li>
+<li>ZIPを右クリックし、「すべて展開」→「展開」を選びます。同じ版を展開済みなら、そのフォルダーを使います。</li></ol>
+<p><b>今回の展開先の例</b>　試用版フォルダーからの相対パスです。</p>
+<pre>Delivery/WBS-29a28d1b0bd4</pre>
+<p>展開先の「<b>試用する.pyw</b>」をダブルクリックします。同じフォルダー内のほかのファイルは移動しません。「采来 ｜ 生成プログラムの試用」が開き、上段に最初の入力JSON、下段に結果欄が表示されます。開いただけでは集計は始まりません。</p></section>
+<section id="results"><small>05　生成プログラムの試用　/　実施済みの2回</small><h2>保留のペン3本を販売済にした前後を比べる</h2>
+<article><h3>1回目　初期入力のまま実行</h3>
+<p>上段の<a href="文具店/入力.json">入力JSON</a>を変更せず、「<b>実行して結果を表示</b>」を一度押しました。下段をスクロールして、件数・総額と、実績の末尾にある商品Bまでを<a href="文具店/期待結果.json">変更前の期待結果</a>と照合しました。</p></article>
+<article><h3>2回目　ペン3本の状態だけを変更して実行</h3>
+<p>上段をスクロールし、2行目の明細（商品A・数量3・単価100円）を探します。もう一つの商品Aは数量4です。数量3の明細だけ、引用符を残して「保留」を「販売済」に置き換えました。</p>
+<pre>変更前　{"商品":"A","状態":"保留","数量":3,"単価":100}
+変更後　{"商品":"A","状態":"販売済","数量":3,"単価":100}</pre>
+<p>ほかの明細は変えず、「<b>実行して結果を表示</b>」を一度押しました。変更したのは画面内の入力だけです。元の入力ファイルとZIPはそのままです。</p></article>
+<h3>照合結果　両方とも期待どおり</h3>
+<p>各列の数値は、期待値と実際の結果が一致した値です。</p>
+<table aria-label="ペン3本の販売確定前後の集計結果"><thead><tr><th scope="col">確認項目</th><th scope="col">1回目・保留</th><th scope="col">2回目・販売済</th></tr></thead>
+<tbody><tr><th scope="row">件数</th><td>4件</td><td>4件</td></tr>
+<tr><th scope="row">注文総額</th><td>1,600円</td><td>1,600円</td></tr>
+<tr><th scope="row">A　ペン</th><td>4本・400円</td><td>7本・700円</td></tr>
+<tr><th scope="row">B　ノート</th><td>3冊・900円</td><td>3冊・900円</td></tr>
+<tr><th scope="row">売上合計</th><td>1,300円</td><td>1,600円</td></tr></tbody></table>
+<p>結果欄の「総額」は注文総額です。表の「売上合計」は、実績にあるAとBの金額を足した値です。保留中も注文には含まれていたため、<strong>注文総額は変わらず、売上だけが3本 × 100円で300円増えました。</strong></p></section>
+<section id="end"><small>06　終了・復帰</small><h2>デモを終える</h2>
+<p>確認が済んだら「生成プログラムの試用」を閉じます。再度「試用する.pyw」を開くと、入力は最初の例に戻ります。共通WBSの承認状態は変わりません。</p>
+<p>作成や保存の終了を待ち、必要な入力を保存します。操作パネルの「終了」を押し、「終了しました」を確認して試用版の Edge を閉じます。再開時は同じ手順で起動し、保存済みの作業番号を選びます。</p>
+<h3>困ったとき</h3><ul><li><b>画面が開かない</b>　古いタブを閉じ、パネルの「画面を開く」を押します。接続先のポートは変わるため、古いURLは使いません。</li>
+<li><b>承認や開発ができない</b>　役割、番号、承認版、担当者、未解決の追加依頼を確認します。</li>
+<li><b>保存結果が不明、または生成が止まった</b>　再送せず、保管状況と表示メッセージを確認します。既存のZIPや Trial フォルダーは削除・差し替えしません。説明はデモ見本で続けられます。</li></ul>
+<a href="../采来_試用版/使い方.md">詳細な機能別ガイド</a>　<a href="../software-factory/采来_完成判定_20261220.html">完成判定書</a></section>
+<section><details><summary>参考資料　依頼文と新規作業の作り方</summary><article><p>新しい環境では管理者が未使用の作業番号を担当者 dev に割り当てます。担当者が下記の依頼文を提出すると承認待ちになります。</p>
+<button onclick="copyText()">依頼文をコピー</button>　<span id="msg" role="status"></span>
+<textarea id="request" aria-label="文具店の依頼文" readonly>【作業名】文具店の商品別売上集計
+JavaScript の function solve(input) で明細配列1組を受け取り、JSONオブジェクトを返す。入力は商品（英大文字1字）、状態（販売済または保留）、数量と単価（非負整数）。例の値の固定は禁止。
+S1 件数と総額は保留を含む全行。総額は数量×単価の合計。
+S2 実績は状態が「販売済」の行のみ。商品別に数量と金額（数量×単価）を合算する。
+S3 実績の各要素は「商品」「数量」「金額」のみ。商品昇順。該当なしや入力なしなら実績は空配列。出力は件数・総額・実績のみ。
+【テストJSON】[{"input":[{"商品":"B","状態":"販売済","数量":2,"単価":300},{"商品":"A","状態":"保留","数量":3,"単価":100},{"商品":"A","状態":"販売済","数量":4,"単価":100},{"商品":"B","状態":"販売済","数量":1,"単価":300}],"expected":{"件数":4,"総額":1600,"実績":[{"商品":"A","数量":4,"金額":400},{"商品":"B","数量":3,"金額":900}]}},{"input":[],"expected":{"件数":0,"総額":0,"実績":[]}},{"input":[{"商品":"A","状態":"保留","数量":1,"単価":100}],"expected":{"件数":1,"総額":100,"実績":[]}}]</textarea>
+<a href="文具店/依頼文.txt">依頼文.txt を開く</a>　コピーできないときは全文を選択して Ctrl+C でコピーします。</article>
+</details></section></main>
+<script>async function copyText(){const t=document.getElementById('request'),m=document.getElementById('msg');t.focus();t.select();try{await navigator.clipboard.writeText(t.value);m.textContent='コピーしました。依頼内容に Ctrl+V で貼り付けます。'}catch{m.textContent='選択中の文章を Ctrl+C でコピーしてください。'}}</script></html>

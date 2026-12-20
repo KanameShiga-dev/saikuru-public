@@ -1,0 +1,28 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采来｜開発・運用引継ぎ</title><style>
+*{box-sizing:border-box}body{background:#f1f6f6;color:#193449;font:16px/1.8 "Yu Gothic UI",Meiryo,sans-serif;margin:0}main{max-width:960px;margin:auto;padding:3%}header,section{background:white;border-radius:14px;padding:1.2em 1.6em;margin:1em 0;border:1px solid #d6e3e4}header{background:#103f46;color:white}h1,h2{line-height:1.4;margin:.35em 0}h2{color:#07595a;font-size:1.25em}aside{background:#fff2dc;border-left:4px solid #b06a08;padding:1em}table{width:100%;border-collapse:collapse}td,th{vertical-align:top;text-align:left;padding:.6em;border-bottom:1px solid #d6e3e4}th{background:#eff6f5}td:first-child{font-weight:bold;min-width:6em}a{color:#006662;text-underline-offset:3px}code{overflow-wrap:anywhere}li{margin:.5em 0}nav{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap}button{background:#006662;color:white;padding:.65em 1em;border:none;border-radius:6px;cursor:pointer}small{letter-spacing:.06em}@media print{nav{display:none}body,header{background:white;color:black;font-size:10pt}section,header{padding:.5em;margin:.5em 0}h2{break-after:avoid}tr,li,aside{break-inside:avoid}}</style><main><nav><a href="采来_完成判定_20261220.html">完成判定書を開く →</a><button onclick="window.print()">印刷・PDF保存</button></nav><header><small>采来　／　2026年12月20日　／　公開用抜粋</small><h1>開発・運用引継ぎ</h1>担当者向け　｜　試用版の使い方・障害対応・保留事項</header>
+<section><h2>引継ぎ時点</h2><p>試用版の実装は完了。完成判定後に<a href="#shop01">shop01 のデモ</a>を実施し、生成プログラムの出力を2回確認した。利用範囲は<a href="采来_完成判定_20261220.html">完成判定書</a>を参照。</p>
+<aside>試用環境の架空データに限定。役割切替は模擬操作。実データや認証情報を入力しない。生成物の業務利用は対象外。</aside></section>
+<section id="shop01"><h2>shop01　文具店の商品別売上集計</h2>
+<p><strong>第3版は承認済み。ZIPは作成・展開済み。</strong> 次回の説明には<a href="../采来_デモガイド/操作マニュアル.html#results">操作マニュアルの結果比較</a>を使う。再登録、再承認、同じ版の再生成は不要。</p>
+<ol><li>共通WBSで担当者 dev が提出した第2版を承認者 qa が承認し、第3版「依頼承認済み」として保存した。</li>
+<li>担当者 dev に切り替え、shop01 第3版の「AI開発・試験・ZIP作成」を1回実行。AI条件抽出・集計テンプレートで組み込み試験3件に合格。画面の処理時間は28.89秒。</li>
+<li>操作パネルで成果物フォルダーを開き、完了表示と同名の WBS-29a28d1b0bd4.zip を展開。展開先の「試用する.pyw」を開いた。</li>
+<li>初期入力で1回、商品Aのペン3本（単価100円）の状態だけを「保留」から「販売済」に変えて1回実行。どちらも期待値に一致した。注文総額は4件で1,600円のまま、商品別実績の合計は1,300円から1,600円に増えた。</li></ol>
+<p><a href="../采来_デモガイド/操作マニュアル.html">起動から結果確認までの手順</a>　<a href="采来_完成判定_20261220.html#shop01">完成判定書の照合表</a></p>
+<aside>公開用の資料には架空のサンプルと<a href="../采来_デモガイド/文具店/shop01_デモ結果.md">デモ結果</a>を収録。試用環境の台帳と生成済みZIPは含まない。</aside></section>
+<section><h2>起動と操作</h2><ol>
+<li>Windowsで<a href="../README.md">試用環境を準備</a>し、「采来を開く.pyw」を開く。「起動」でEdgeが開く。起動済みの場合は「画面を開く」を使用。</li>
+<li>新規作業は管理者 pm が未使用の番号を担当者 dev に割り当てる。担当者が依頼を提出し、承認者 qa が対象・版・条件を確認して承認。担当者に切り替え、対象の版でAI開発を1回実行する。</li>
+<li>「成果物フォルダーを開く」でZIP名を照合する。作成済みの同一版を重複実行しない。</li>
+<li>終了時は入力と計測を保存し、起動パネルの「終了」を使用。更新する際はパネルも閉じて再起動。起動中のDBを手動で差し替えない。</li></ol></section>
+<section><h2>関連するソース</h2><ul>
+<li>試用版の trial.js と trial.css が操作ガイド、wbs_ai.py が生成・試験・受渡し、controller.py が起動終了、trial_server.py が試用サーバーを担当する。</li>
+<li>比較票の record.py は画面・計測・保存、solo.py は課題・採点・判定を担当する。</li></ul></section>
+<section><h2>障害時の対応</h2>
+<table><tr><th>状況</th><th>対応</th></tr>
+<tr><td>403・承認状態不一致</td><td>対象番号、承認版、担当者、追加依頼、更新保留、起動中の版を確認。保存後に必要な場合のみ再起動する。</td></tr>
+<tr><td>生成停止・反復上限</td><td>待ち計測を止め、状態を再確認。Ollamaとモデルの起動を確認。自動再試行は1回まで。依頼文に明記した条件による定型集計とAIによる条件抽出は完了表示で区別する。</td></tr>
+<tr><td>結果不明・破損</td><td>再送せず対象と版、ZIPの照合結果を確認。成果物と証跡を保全。不一致時は配布しない。計測の未入力をゼロで埋めない。</td></tr>
+<tr><td>切戻し</td><td>停止後に現状を保全し、対象のコードを控えから戻す。台帳や記録を上書きしない。</td></tr></table></section>
+<section><h2>未確認事項</h2><p>別PCへの導入、独立した保管先からの復旧、複数班での比較、利用者によるアクセシビリティ確認は未実施。業務導入と実データ利用は不可。</p></section>
+</main></html>

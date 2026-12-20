@@ -1,0 +1,23 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采来｜完成判定書</title><style>
+*{box-sizing:border-box}body{background:#f1f6f6;color:#193449;font:16px/1.8 "Yu Gothic UI",Meiryo,sans-serif;margin:0}main{max-width:960px;margin:auto;padding:3%}header,section{background:white;border-radius:14px;padding:1.2em 1.6em;margin:1em 0;border:1px solid #d6e3e4}header{background:#103f46;color:white}h1,h2{line-height:1.4;margin:.35em 0}h2{color:#07595a;font-size:1.25em}aside{background:#fff2dc;border-left:4px solid #b06a08;padding:1em}table{width:100%;border-collapse:collapse}td,th{vertical-align:top;text-align:left;padding:.6em;border-bottom:1px solid #d6e3e4}th{background:#eff6f5}td:first-child{font-weight:bold;min-width:6em}a{color:#006662;text-underline-offset:3px}code{overflow-wrap:anywhere}li{margin:.5em 0}nav{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap}button{background:#006662;color:white;padding:.65em 1em;border:none;border-radius:6px;cursor:pointer}small{letter-spacing:.06em}@media print{nav{display:none}body,header{background:white;color:black;font-size:10pt}section,header{padding:.5em;margin:.5em 0}h2{break-after:avoid}tr,li,aside{break-inside:avoid}}</style><main><nav><a href="采来_開発引継ぎ_20261220.html">引継ぎ資料を開く →</a><button onclick="window.print()">印刷・PDF保存</button></nav><header><small>采来　／　2026年12月20日　／　公開用抜粋</small><h1>完成判定書</h1>今回の試用版の開発・改善作業を終了。利用範囲はこのPCでの架空データによる試用に限定。</header>
+<section><h2>判定と利用範囲</h2>
+<table><tr><th>対象</th><th>判定</th><th>根拠</th></tr>
+<tr><td>試用版の実装</td><td>今回の範囲で完了</td><td>操作ガイド、AI開発とZIP作成、比較記録の自動化が動作。Windowsの現行環境で練習・デモに使用可能。</td></tr>
+<tr><td><a href="#shop01">shop01 第3版</a></td><td>デモ結果一致</td><td>組み込み試験3件に合格。展開後の手動実行2回とも、件数・総額・商品別実績が期待値と一致。</td></tr>
+<tr><td>個人評価</td><td>判定保留</td><td>単独での完遂と効率向上を判断する記録が不足。デモの処理時間は評価に加算しない。</td></tr>
+<tr><td>業務導入・実データ</td><td>導入不可</td><td>独立した保管先からの復旧と複数班での比較が未成立。</td></tr></table>
+<p>判定範囲はWindows試用環境での架空データによる操作。稼働版への反映、業務利用、生成物の配布は対象外。</p></section>
+<section id="shop01"><h2>完成判定後のデモ　shop01 文具店の商品別売上集計</h2>
+<p>架空の注文4件を使用。第2版を承認し、担当者が第3版で「AI開発・試験・ZIP作成」を1回実行した。AI条件抽出・集計テンプレートで組み込み試験3件に合格。処理時間は28.89秒で、利用者の実働時間には含めない。</p>
+<p>WBS-29a28d1b0bd4.zip を展開し、「試用する.pyw」で手動確認した。2回目はペン3本（単価100円）の状態だけを変更した。表の各値は期待値と実測値が一致した。</p>
+<table><thead><tr><th scope="col">確認項目</th><th scope="col">1回目　保留</th><th scope="col">2回目　販売済</th></tr></thead><tbody>
+<tr><th scope="row">件数・注文総額</th><td>4件・1,600円</td><td>4件・1,600円</td></tr>
+<tr><th scope="row">商品A　ペン</th><td>4本・400円</td><td>7本・700円</td></tr>
+<tr><th scope="row">商品B　ノート</th><td>3冊・900円</td><td>3冊・900円</td></tr>
+<tr><th scope="row">実績から算出した売上合計</th><td>1,300円</td><td>1,600円</td></tr></tbody></table>
+<p>注文総額は保留分も含む。売上は販売済みの実績だけを合計するため、ペン3本分の300円が増えた。<a href="../采来_デモガイド/操作マニュアル.html#results">入力の変更箇所と照合手順</a>　<a href="采来_開発引継ぎ_20261220.html#shop01">作業履歴と成果物の場所</a></p>
+<aside>今回のデモは個人評価と過去の回帰試験に加算しない。試用版の実装完了、個人評価の保留、業務導入・実データ利用不可の判定は変わらない。</aside></section>
+<section><h2>過去の技術確認と限界</h2>
+<p>総合受入時は26ファイル・301件の回帰試験に合格した。改善版全体では再実施していない。</p>
+<p>改善後に役割切替、承認、生成、再開、ZIP照合、自動記録を確認した。復旧確認は同一PC内の模擬環境に限られ、物理故障からの復旧は未確認。</p></section>
+</main></html>
