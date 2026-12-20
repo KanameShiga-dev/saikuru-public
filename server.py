@@ -83,6 +83,10 @@ class DataLock:
 class App:
     def __init__(self, directory, port):
         self.data_lock = DataLock(directory)
+        self.spec_database = Path(directory) / 'sandbox-specs.sqlite3'
+        from team_factory_board import open_board
+        self.shared_wbs = open_board(directory, os.environ.pop('SAIKURU_WBS_ACCESS', ''),
+                                     os.environ.pop('SAIKURU_WBS_VAULT_SEED', ''))
         self.store = Store(directory)
         from team_validation_evidence import use_data_directory_key
         use_data_directory_key(directory)
@@ -484,6 +488,15 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self.common()
             path = urlparse(self.path).path
+            if path == '/spec-reviews':
+                if not self.authorized():
+                    raise PermissionError('作業ボードから開いてください。')
+                from team_spec_registry import review_page
+                name = parse_qs(urlparse(self.path).query).get('name', [''])[0]
+                board = getattr(self.app, 'shared_wbs', None)
+                page = (board.review_page(name) if hasattr(board, 'review_page')
+                        else review_page(self.app.spec_database, name))
+                return self.send(200, page.encode(), 'text/html; charset=utf-8')
             if path in ('/api/workflow/job','/api/maintenance/workflow','/api/workflow/controls'):
                 if not self.authorized(): raise PermissionError('画面を再読み込みしてください。')
                 maintenance = path == '/api/maintenance/workflow'
@@ -733,6 +746,9 @@ class Handler(BaseHTTPRequestHandler):
                     'fingerprint': gateway.fingerprint if gateway else None,
                     'error': self.app.mobile_error})
             files = {'/history': 'history.html', '/history.js': 'history.js', '/history.css': 'history.css', '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/theme.css': 'theme.css', '/shell.js': 'shell.js',
+                     '/spec-reviews.css': 'spec-reviews.css',
+                     '/gantt.js': 'gantt.js', '/gantt.css': 'gantt.css',
+                     '/shared-wbs': 'shared-wbs.html', '/shared-wbs.js': 'shared-wbs.js',
                      '/skills': 'skills.html', '/skills.js': 'skills.js', '/skills.css': 'skills.css',
                      '/operation-tests': 'operation-tests.html', '/operation-tests.js': 'operation-tests.js',
                      '/context-optimization': 'context-optimization.html', '/context-optimization.js': 'context-optimization.js',
@@ -740,7 +756,7 @@ class Handler(BaseHTTPRequestHandler):
             if path not in files:
                 return self.send(404, {'error': '見つかりません。'})
             file = ROOT / 'web' / files[path]
-            return self.send(200, file.read_bytes(), (mimetypes.guess_type(file)[0] or 'text/plain') + '; charset=utf-8', path in ('/', '/ledger', '/operation-tests', '/history', '/context-optimization'))
+            return self.send(200, file.read_bytes(), (mimetypes.guess_type(file)[0] or 'text/plain') + '; charset=utf-8', path in ('/', '/ledger', '/operation-tests', '/history', '/context-optimization', '/shared-wbs'))
         except PermissionError as exc:
             self.send(403, {'error': str(exc)})
         except WorkflowRequestError as exc:
@@ -758,7 +774,7 @@ class Handler(BaseHTTPRequestHandler):
             self.common()
             path = urlparse(self.path).path
             size = int(self.headers.get('Content-Length', '0'))
-            max_size = 7_100_000 if path == '/api/attachments' else 300000 if path in ('/api/harness/apply', '/api/harness/structure-preview') else 100000
+            max_size = 7_100_000 if path == '/api/attachments' else 300000 if path in ('/api/harness/apply', '/api/harness/structure-preview','/api/shared-wbs') else 100000
             if not 0 < size <= max_size or self.headers.get_content_type() != 'application/json':
                 raise ValueError('JSONリクエストのサイズまたは形式が不正です。')
             body = json.loads(self.rfile.read(size))
@@ -775,6 +791,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, self.app.engine.tool_request(token, body))
             if not self.authorized() or self.headers.get('X-Agent-Team-UI') != '1':
                 raise PermissionError('ブラウザからの認証済み操作が必要です。')
+            if path == '/api/shared-wbs':
+                if 'vault_id' in body and not hasattr(self.app.shared_wbs, 'vault'):
+                    raise ValueError('保管連携の起動状態が変わりました。再ログインしてください。')
+                return self.send(200, self.app.shared_wbs.request(self.headers.get('Authorization', ''), body))
             engine = self.app.engine
             if path == '/api/recovery/user-question':
                 if set(body) != {'job_id', 'target'}:
@@ -1432,6 +1452,10 @@ def main():
         pass
     finally:
         server.app.engine.shutdown.set()
+        if hasattr(server.app.shared_wbs, 'close'):
+            server.app.shared_wbs.close()
+        elif hasattr(server.app.shared_wbs, 'lifecycle'):
+            server.app.shared_wbs.lifecycle.close()
         server.app.web_trials.close()
         server.app.consultations.shutdown()
         for ctx in list(server.app.engine.active.values()):

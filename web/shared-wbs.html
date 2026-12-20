@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>采来｜共通WBS</title>
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/spec-reviews.css">
+<link rel="stylesheet" href="/gantt.css">
+<script src="/gantt.js" defer></script>
+<script src="/shared-wbs.js" defer></script>
+<header class="app-header"><a class="brand" href="/">采来</a><nav class="app-tabs" aria-label="画面の切り替え"><a href="/">作業ボード</a><a href="/shared-wbs" aria-current="page">共通WBS</a></nav></header>
+<h1 id="content" tabindex="-1">共通WBS</h1>
+<p>開発用の依頼と承認を管理します。承認だけでAIが実行されることはありません。</p>
+<form id="login" autocomplete="off">
+  <label>案件ID <input id="project" required></label>
+  <label>個人用トークン <input type="password" id="token" required autocomplete="off"></label>
+  <button>開く</button>
+</form>
+<p id="message" role="status"></p>
+<section id="vault-panel" hidden aria-label="保管状況">
+  <strong>試験保管　同一PC</strong>　<span id="vault-status" role="status"></span>
+  <button type="button" id="vault-check" hidden>保存結果を照会</button>
+  <button type="button" id="vault-cancel" hidden>未確定の保存を中止</button>
+  <p>確定した世代だけを表示します。VMの実行前と結果取得後に保管します。結果が不明な場合は再実行せず照会してください。</p>
+</section>
+<main hidden>
+  <nav><strong id="identity"></strong><button id="reload">再読込</button><button id="logout">退出</button></nav>
+  <details id="templates" hidden>
+    <summary>工程テンプレートから作業を作成</summary>
+    <form id="stages">
+      <label>方式 <select name="template" id="method">
+        <option value="waterfall">ウォーターフォール</option>
+        <option value="agile">アジャイル（1スプリント）</option>
+        <option value="hybrid">併用</option>
+      </select></label>
+      <label>工程名 <input name="prefix" placeholder="例 S01" required></label>
+      <label>初期担当者ID <input name="owner" required></label>
+      <button>工程を作成</button>
+    </form>
+    <p id="preview"></p>
+  </details>
+  <details id="assign-panel" hidden><summary>担当者に作業を割り当てる</summary><form id="assign" hidden>
+    <label>新規作業番号 <input name="item" required></label>
+    <label>担当者ID <input name="owner" required></label>
+    <label>親作業番号（任意） <input name="parent"></label>
+    <button>割り当てる</button>
+  </form></details>
+  <div class="overview">
+    <p id="progress" role="status"></p>
+    <button id="waiting" type="button" hidden></button>
+  </div>
+  <nav class="jump" aria-label="案件内の移動"><a href="#gantt">ガント</a><a href="#queue-panel">実行予約</a><a href="#item-query">作業を探す</a></nav><section aria-label="ガントチャート">
+    <div class="chart-head"><h2>詳細ガントチャート</h2><button type="button" id="expand-chart" aria-haspopup="dialog">拡大表示 ↗</button></div>
+    <p>作業名を選んで予定・実績を確認できます。親の期間と進捗率は配下の作業から集計します。</p>
+    <div id="chart-home"><div id="gantt"></div></div>
+    <dialog id="chart-view" aria-labelledby="chart-label">
+      <div class="chart-head"><h2 id="chart-label">詳細ガントチャート</h2><button id="collapse-chart" type="button">元の表示に戻す　Esc</button></div>
+    </dialog>
+    <dialog id="calendar-editor"></dialog>
+  </section>
+  <section id="queue-panel" aria-label="実行予約と待ち行列">
+    <h2>実行予約と待ち行列</h2>
+    <p>予約は画面を閉じても続きます。待機中の入力はサーバーのメモリに保持し、サーバー停止時に破棄します。実行時にWindowsの確認が必要です。完了したら「再読込」で結果を確認してください。</p>
+    <p id="slots" role="status"></p>
+    <div id="queue"></div>
+  </section>
+  <section id="acceptance" aria-label="独立レビューと正式受領" hidden></section>
+  <details id="integration" hidden>
+    <summary>統合版のテストと復元（案件責任者）</summary>
+    <div id="release"></div>
+  </details>
+  <section class="item-search" aria-label="作業カードを絞り込む">
+    <h2>作業カード</h2>
+    <label>番号・件名・仕様・追加依頼<input id="item-query" type="search"></label>
+    <label>作業担当者<select id="item-owner"><option value="">全担当</option></select></label>
+    <label>依頼の状態<select id="item-state"><option value="">すべて</option><option value="assigned">担当決定</option><option value="submitted">承認待ち（追加含む）</option><option value="approved">依頼承認済み</option><option value="cancelled">取消済み</option></select></label>
+    <button id="item-clear" type="button">解除</button><span id="item-count" role="status"></span>
+  </section>
+  <div id="items"></div>
+</main>
+<script src="/shell.js" defer></script></html>

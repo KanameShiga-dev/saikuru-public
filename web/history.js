@@ -223,3 +223,9 @@ async function load(){
 for(const id of ['project','origin','search'])$(id).addEventListener('input',filterChanged);
 $('wait-refresh').onclick=loadWaitStats;
 $('refresh').onclick=()=>{load();loadWaitStats();};load();loadWaitStats();
+
+$('clear-filters').onclick=()=>{
+  for(const id of ['project','origin','search'])$(id).value='';
+  filterChanged();
+  $('search').focus();
+};

@@ -21,7 +21,16 @@ def health(url):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    if sys.argv[1:2] == ['sandbox-spec']:
+        from team_spec_registry import main as spec_main
+        return spec_main(sys.argv[2:])
+    if sys.argv[1:2] == ['sandbox-review']:
+        from team_sandbox import review_main
+        raise SystemExit(review_main(sys.argv[2:]))
+    if sys.argv[1:2] == ['sandbox-check']:
+        from team_sandbox import main as sandbox_check
+        raise SystemExit(sandbox_check(sys.argv[2:]))
+    parser = argparse.ArgumentParser(epilog='Offline Wasm checks: sandbox-check / sandbox-review / sandbox-spec --help')
     parser.add_argument('action', choices=['start', 'stop', 'status', 'login-claude', 'install-background', 'background-status'])
     parser.add_argument('--port', type=int, default=8790)
     args = parser.parse_args()

@@ -1,0 +1,33 @@
+#trial-banner {display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px;padding:12px 4%;background:#10454b;color:white;font-size:15px}
+#trial-banner a {color:white;text-decoration:underline}
+#trial-banner button {margin-left:auto;background:white;color:#11434a;border:0;padding:8px 15px;border-radius:7px}
+#trial-roles {max-width:860px;margin:32px auto;padding:28px;background:#fff;color:#12383e;border:1px solid #c6dad9;border-radius:16px;line-height:1.75}
+#trial-roles h2 {font-size:24px;margin:0}
+#trial-roles div {display:flex;flex-wrap:wrap;gap:14px;margin:24px 0}
+#trial-roles button {flex:1 1 180px;text-align:left;padding:22px;background:#edf6f5;color:#164d50;border:1px solid #96bbb8;border-radius:12px;white-space:normal;height:auto;cursor:pointer}
+#trial-roles strong,#trial-roles small {display:block;color:inherit}
+#trial-roles strong {font-size:19px}
+#trial-roles small {margin-top:8px;font-size:14px}
+#trial-roles button:hover,#trial-roles button:focus-visible,#trial-roles #trial-dev {background:#12645e;color:white}
+#trial-roles button:focus-visible {outline:3px solid #dc8b25;outline-offset:3px}
+#trial-roles[hidden],#login[hidden] {display:none!important}
+#next-guide,#trial-calendar-help{background:#fff7df;color:#513813;border:1px solid #dcaf50;border-left:6px solid #b76a00;border-radius:10px;padding:14px 18px;margin:12px 0;line-height:1.6}
+#next-guide{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#next-guide div{flex:1 1 250px}
+#next-guide p{margin:3px 0 0;font-size:15px}
+#next-guide strong{font-size:18px}
+#next-guide button{background:#105d57;color:white;border-radius:8px;padding:10px 16px}
+#next-guide select{max-width:100%;width:auto}
+#next-guide [hidden]{display:none}
+#calendar-editor{max-height:90vh;overflow:auto}
+#calendar-editor>p:first-of-type{max-height:6em;overflow:auto}
+#trial-calendar-help{position:sticky;top:0;z-index:2;font-weight:600}
+.trial-next{outline:3px solid #ce7000!important;outline-offset:2px;box-shadow:0 0 0 5px #ffe4a4!important;scroll-margin:90px}
+input.trial-next,textarea.trial-next{background:#fffae9!important;color:#302612!important}
+#trial-roles .trial-next span{font-size:14px;font-weight:bold}
+#wbs-ai-build{margin:10px 12px 10px 0}
+#wbs-ai-status{overflow-wrap:anywhere}
+#wbs-ai-status[data-state="done"]{color:#005849;font-weight:bold}
+#wbs-ai-status[data-state="failed"]{color:#922d17}
+section:has(>#wbs-ai-build)>strong{display:block}
+section:has(>#wbs-ai-build)>details{padding:6px 0;color:#31586a}

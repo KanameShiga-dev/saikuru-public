@@ -19,7 +19,17 @@ function execute(action,goal){
   else throw Error('登録されていない操作を拒否しました');
 }
 function controls(value){running=value;$('fixture').inert=value;for(const id of ['run','compare','mode','goal','consent','query','status','search'])$(id).disabled=value;$('cancel').disabled=!value;}
-async function one(mode,goal){reset();active=await api('/api/ui-automation/start',{mode,goal,consent:true,normal_adapter:$('normal-adapter').value});let revision=0;
+let cancellation;
+function cancelActive(){
+  if(!active)return;
+  cancellation??=api('/api/ui-automation/cancel',{id:active.id}).then(()=>{
+    $('progress').textContent='中止を確認しました。';
+  },error=>{
+    $('progress').textContent='中止を確認できません。履歴を再取得してください。 '+error.message;
+  });
+  return cancellation;
+}
+async function one(mode,goal){cancellation=null;reset();active=await api('/api/ui-automation/start',{mode,goal,consent:true,normal_adapter:$('normal-adapter').value});let revision=0;
   for(let requests=0;requests<11&&!stopped;requests++){
     $('progress').textContent=`${mode} / ${goal}：操作${revision+1}の判断待ち…`;
     const d=await api('/api/ui-automation/next',{id:active.id,revision,visible:observe()});
@@ -33,15 +43,21 @@ async function one(mode,goal){reset();active=await api('/api/ui-automation/start
     $('progress').textContent=`${d.provider}：${d.action}（引き継ぎ${d.switches}回）`;
     await new Promise(resolve=>setTimeout(resolve,120));
   }
-  if(active){await api('/api/ui-automation/cancel',{id:active.id});active=null;}
+  if(active){await cancelActive();active=null;}
 }
 async function run(compare){if(running)return;if(!$('consent').checked){$('progress').textContent='利用枠使用の確認にチェックしてください。';return;}controls(true);stopped=false;
+  $('progress').textContent='テストの開始を待っています…';
   try{if(compare){for(const goal of ['search','page','update','empty'])for(const mode of [$('mode').value,$('mode').value==='model'?'hybrid':'model']){if(stopped)break;await one(mode,goal);}}else await one($('mode').value,$('goal').value);}
-  catch(e){$('progress').textContent=e.message;if(active){try{await api('/api/ui-automation/cancel',{id:active.id});}catch{}active=null;}}
+  catch(e){$('progress').textContent=e.message;if(active){const reason=e.message;await cancelActive();active=null;$('progress').textContent=reason+' '+$('progress').textContent;}}
   finally{controls(false);await history();}
 }
 $('run').onclick=()=>run(false);$('compare').onclick=()=>run(true);
-$('cancel').onclick=async()=>{stopped=true;$('progress').textContent='中止しました。未実行の操作を取り消します。';if(active)await api('/api/ui-automation/cancel',{id:active.id});};
+$('cancel').onclick=()=>{
+  stopped=true;
+  $('cancel').disabled=true;
+  $('progress').textContent='中止を要求しました。実行中の応答を待っています。';
+  cancelActive();
+};
 function total(calls,key){const aliases={input:['input_tokens','inputTokens','prompt_tokens'],cached:['cached_input_tokens','cachedInputTokens'],output:['output_tokens','outputTokens','completion_tokens']};const values=calls.map(c=>{const u=c.usage||{};return aliases[key].map(k=>u[k]).find(v=>Number.isFinite(v));});return !values.length?0:values.some(v=>v===undefined)?'不明':values.reduce((a,b)=>a+b,0);}
 async function history(){try{const d=await api('/api/ui-automation/history');$('results').replaceChildren();for(const r of d.records){const calls=[...r.steps.map(s=>s.decision),...r.decisionFailures,...(r.error?[r.error]:[])],cli=calls.filter(c=>c.arm==='model'),local=calls.filter(c=>c.arm==='ollama'),p=document.createElement('p');p.textContent=`${r.arm} / ${r.name}：${statusName(r.status)} ｜ 操作${r.steps.length}・引き継ぎ${r.switches.length} ｜ CLI入力${total(cli,'input')}・キャッシュ${total(cli,'cached')}・出力${total(cli,'output')} ｜ ローカル入力${total(local,'input')}・出力${total(local,'output')}`;$('results').append(p);if(r.status==='running'){const button=document.createElement('button');button.textContent='この未終了テストを中止';button.onclick=async()=>{await api('/api/ui-automation/cancel',{id:r.id});await history();};$('results').append(button);}}$('evidence').textContent=JSON.stringify(d.records,null,2);}catch(e){$('results').textContent=e.message;}}
 $('history').onclick=history;reset();history();

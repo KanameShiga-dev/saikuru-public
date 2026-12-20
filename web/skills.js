@@ -18,6 +18,7 @@ async function load(){
  for(const item of data.skills){if(!groups.has(item.id))groups.set(item.id,Object.assign({},item,{applied:[]}));groups.get(item.id).applied.push(item.applied_project);}
  for(const skill of groups.values()){const box=element('details');box.className='skill-card'+(skill.imported?' imported':'');
  const name=skill.display_name||(skill.imported?skill.name:skill.description);
+ box.dataset.search=[name,skill.description,...skill.applied.map(label)].join(' ').toLowerCase();
  const scriptCount=skill.imported?(skill.tools.match(/^- /gm)||[]).length:0;
  const head=element('summary'),titleRow=element('div',name);titleRow.className='skill-title';head.append(titleRow);
  if(skill.imported){const desc=element('p',skill.description.split('。')[0]+'。');desc.className='skill-desc';head.append(desc);}
@@ -86,6 +87,7 @@ async function load(){
  danger.append(del);body.append(danger);list.append(box);
  }status.textContent=groups.size+'件のスキル（適用 '+data.skills.length+'件）を表示しています。';
  renderInbox(data);
+ filterSkills();
  }catch(error){status.textContent=error.message;}
 }
 function renderInbox(data){
@@ -132,3 +134,19 @@ function renderInbox(data){
  }
 }
 document.getElementById('refresh').onclick=load;load();
+
+function filterSkills(){
+ const query=document.getElementById('skill-query').value.trim().toLowerCase();
+ const cards=document.getElementById('list').children;
+ let shown=0;
+ for(const card of cards){
+  if(!card.dataset.search)continue;
+  card.hidden=!card.dataset.search.includes(query);
+  if(!card.hidden)shown++;
+ }
+ document.getElementById('skill-count').textContent=shown+' / '+cards.length+' 件';
+}
+document.getElementById('skill-query').oninput=filterSkills;
+document.getElementById('clear-skills').onclick=()=>{
+ const input=document.getElementById('skill-query');input.value='';filterSkills();input.focus();
+};

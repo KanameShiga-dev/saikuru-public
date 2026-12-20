@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from team_validation_evidence import snapshot as capture_snapshot
 from team_quality_view import FAILED, INCONCLUSIVE, INVALIDATED, PASSED, quality_view
 
 
@@ -16,6 +17,13 @@ def run(index=0, code=0, timed_out=False):
     return {'index': index, 'exit_code': code, 'timed_out': timed_out, 'observed_at_ns': 1}
 
 
+def record_success(job):
+    command = 'python -m unittest'
+    job['validation_evidence'] = {'0': {
+        **run(), 'version': 1, 'command': command, 'job_id': job['id'], 'task_id': 'b1',
+        'snapshot': capture_snapshot(job['project'], validation_commands=[command])}}
+
+
 def review(agent, status, summary='synthetic'):
     return {'id': 'r-' + agent, 'role': 'reviewer', 'status': 'succeeded', 'agent_name': agent,
             'result': {'status': status, 'summary': summary}}
@@ -26,7 +34,11 @@ class VerificationTests(unittest.TestCase):
         return quality_view(job, tasks, [], **kw)
 
     def test_commands_all_zero_passes(self):
-        view = self.facts({'id': 'j', 'validation_commands': ['python -m unittest']}, [builder([run()])])
+        with tempfile.TemporaryDirectory() as project:
+            job = {'id': 'j', 'project': project, 'validation_commands': ['python -m unittest']}
+            self.assertEqual(self.facts(job, [builder([run()])])['overall'], FAILED)
+            record_success(job)
+            view = self.facts(job, [builder([run()])])
         self.assertEqual(view['facts'][0]['state'], PASSED)
         self.assertEqual(view['overall'], PASSED)
 
@@ -63,6 +75,8 @@ class TestFileTests(unittest.TestCase):
         self.plan = {'required': True, 'reason': '', 'cases': ['c'], 'command': 'python -m unittest',
                      'existing_tests': []}
         self.job = {'id': 'j', 'project': str(self.project), 'code_test_plan': self.plan}
+
+        record_success(self.job)
 
     def view(self, snapshot):
         return quality_view(self.job, [builder([run()], snapshot)], [])

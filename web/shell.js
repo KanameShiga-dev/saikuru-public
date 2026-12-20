@@ -1,7 +1,23 @@
 'use strict';
 // 共通ヘッダーの「その他」メニュー（2026-10-03 UI改善）。処理はメニュー内の各ボタンが持つ既存のIDに任せる。
 (()=>{
-  for(const nav of document.querySelectorAll('.app-tabs')){if(!nav.querySelector('a[href="/skills"]')){const link=document.createElement('a');link.href='/skills';link.textContent='スキル一覧';nav.append(link);}}
+  const routes=[['/','作業ボード'],['/ledger','プロジェクト台帳'],['/history','プロジェクト履歴'],
+    ['/shared-wbs','共通WBS'],['/spec-reviews','仕様レビュー'],['/skills','スキル一覧'],['/context-optimization','画像化設定']];
+  for(const nav of document.querySelectorAll('.app-tabs')){
+    const debug=nav.querySelector('.debug-tab');
+    for(const [href,label] of routes){
+      const link=nav.querySelector('a[href="'+href+'"]')||document.createElement('a');
+      link.href=href;
+      link.textContent=label;
+      if(location.pathname===href)link.setAttribute('aria-current','page');
+      nav.insertBefore(link,debug);
+    }
+    const current=nav.querySelector('[aria-current="page"]');
+    if(current)nav.scrollLeft=Math.max(0,current.offsetLeft-nav.offsetLeft-20);
+  }
+  const skip=document.createElement('a');
+  skip.href='#content';skip.className='skip-link';skip.textContent='本文へ移動';
+  document.body.prepend(skip);
   for(const menu of document.querySelectorAll('.app-menu')){
     const toggle=menu.querySelector('.app-menu-button'),list=menu.querySelector('.app-menu-list');
     if(!toggle||!list)continue;

@@ -1,0 +1,251 @@
+{
+  "symbol": "BN_bn2binpad",
+  "dll": [
+    {
+      "args": [
+        -8
+      ],
+      "result": 8
+    },
+    {
+      "args": [
+        0
+      ],
+      "result": 0
+    },
+    {
+      "args": [
+        6
+      ],
+      "result": 6
+    },
+    {
+      "args": [
+        -73
+      ],
+      "result": 73
+    },
+    {
+      "args": [
+        81
+      ],
+      "result": 81
+    },
+    {
+      "args": [
+        13
+      ],
+      "result": 13
+    }
+  ],
+  "services": [
+    [
+      {
+        "args": [
+          1,
+          10
+        ],
+        "request": {
+          "line": {
+            "cost": 10,
+            "pieces": 1
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 23
+          }
+        }
+      },
+      {
+        "args": [
+          3,
+          25
+        ],
+        "request": {
+          "line": {
+            "cost": 25,
+            "pieces": 3
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 88
+          }
+        }
+      },
+      {
+        "args": [
+          0,
+          400
+        ],
+        "request": {
+          "line": {
+            "cost": 400,
+            "pieces": 0
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 13
+          }
+        }
+      },
+      {
+        "args": [
+          5,
+          120
+        ],
+        "request": {
+          "line": {
+            "cost": 120,
+            "pieces": 5
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 613
+          }
+        }
+      },
+      {
+        "args": [
+          7,
+          80
+        ],
+        "request": {
+          "line": {
+            "cost": 80,
+            "pieces": 7
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 573
+          }
+        }
+      },
+      {
+        "args": [
+          6,
+          245
+        ],
+        "request": {
+          "line": {
+            "cost": 245,
+            "pieces": 6
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 1483
+          }
+        }
+      }
+    ],
+    [
+      {
+        "args": [
+          1,
+          10
+        ],
+        "request": {
+          "line": {
+            "cost": 10,
+            "pieces": 1
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 41
+          }
+        }
+      },
+      {
+        "args": [
+          3,
+          25
+        ],
+        "request": {
+          "line": {
+            "cost": 25,
+            "pieces": 3
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 106
+          }
+        }
+      },
+      {
+        "args": [
+          0,
+          400
+        ],
+        "request": {
+          "line": {
+            "cost": 400,
+            "pieces": 0
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 31
+          }
+        }
+      },
+      {
+        "args": [
+          5,
+          120
+        ],
+        "request": {
+          "line": {
+            "cost": 120,
+            "pieces": 5
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 631
+          }
+        }
+      },
+      {
+        "args": [
+          7,
+          80
+        ],
+        "request": {
+          "line": {
+            "cost": 80,
+            "pieces": 7
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 591
+          }
+        }
+      },
+      {
+        "args": [
+          6,
+          245
+        ],
+        "request": {
+          "line": {
+            "cost": 245,
+            "pieces": 6
+          }
+        },
+        "response": {
+          "bill": {
+            "total": 1501
+          }
+        }
+      }
+    ]
+  ]
+}

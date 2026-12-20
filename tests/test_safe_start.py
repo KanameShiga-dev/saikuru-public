@@ -468,15 +468,18 @@ else:
         self.publish()
 
     def test_s13_normal_path_unchanged(self):
+        # Development baseline 2026-12-15. Pin source content across Windows/Linux checkouts.
+        # Keep runtime integrity checks byte-exact. This normalization is test-only.
         expected = {
-            'server.py': 'a67cc2f8564e1533c3fb1304673a0a626a610444c0486c291a3fc0845d7e8fb2',
-            'team_engine.py': '906954f2b0f6df06e5421da50fea36c930370789098ddea9a638249938b4a77c',
-            'team_store.py': '40f1f830bf07cf4561bc4ab344c599ddd1afe60e3535aaaf034ba6f72ab1d7d5',
-            'web/app.js': '9af3e01ce6b04b4e3efeabd4308032ab5de6652c3ede7e81adf52ed4301be321',
+            'server.py': '7953cb0f57128d71fd8ce6720180e21b7dc439f656bb89fec61dd13dd5b12492',
+            'team_engine.py': 'bbfe82e188e1986e11d5dc67e505a1474ff454b08dd8ca5775d86a8ba5b005c8',
+            'team_store.py': 'e7b8bd69a38286dc0f024eafad1bb4687ea1039265ad1908159d346eb2b3d7cf',
+            'web/app.js': '6f71dbda38cae678ee9f906abb23fe378720db442cc9ca75e7ab5ee21cb25352',
         }
         for name, digest in expected.items():
-            self.assertEqual(sha(SOURCE / name), digest)
-            text = (SOURCE / name).read_text(encoding='utf-8')
+            source = (SOURCE / name).read_bytes().replace(b'\r\n', b'\n')
+            self.assertEqual(hashlib.sha256(source).hexdigest(), digest, name)
+            text = source.decode('utf-8')
             self.assertNotIn('safe_start_runtime', text)
             self.assertNotIn('safe_server', text)
         tree = ast.parse((SOURCE / 'server.py').read_text(encoding='utf-8'))

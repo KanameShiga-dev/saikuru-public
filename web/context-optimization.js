@@ -79,6 +79,18 @@ $('settings-form').addEventListener('submit',async e=>{
   }catch(err){$('message').textContent=err.message;}
   finally{$('save').disabled=false;}
 });
-for(const control of $('settings-form').querySelectorAll('input,button'))control.disabled=true;
-$('message').textContent='読み込み中…';
-api('/api/context-optimization').then(d=>{$('message').textContent='';load(d);}).catch(err=>{$('message').textContent=err.message;});
+async function fetchSettings(){
+  const retry=$('retry-settings');
+  retry.disabled=true;
+  for(const control of $('settings-form').querySelectorAll('input,button'))control.disabled=true;
+  $('message').textContent='設定を読み込んでいます…';
+  try{
+    load(await api('/api/context-optimization'));
+    $('message').textContent='';retry.hidden=true;
+  }catch(err){
+    $('message').textContent='設定を取得できません。'+err.message;
+    retry.hidden=false;
+  }finally{retry.disabled=false;}
+}
+$('retry-settings').onclick=fetchSettings;
+fetchSettings();

@@ -1,0 +1,28 @@
+.gt-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}
+.gt-tools strong{margin-right:auto;font-size:16px;color:#075f58}
+.gt-tools select{font:inherit;padding:5px 9px;background:white;border:1px solid #aec4cc;border-radius:6px}
+.gt-scroll{overflow:auto;max-height:72vh;border:1px solid #c5d5dc;border-radius:10px;background:white}
+.gt-table{border-spacing:0;font-size:13px;line-height:1.5;white-space:nowrap;width:100%;color:#18384b}
+.gt-table th,.gt-table td{padding:9px;border-bottom:1px solid #e2eaee;text-align:left}
+.gt-table th{position:sticky;top:0;z-index:4;background:#18384b;color:white}
+.gt-table th:first-child,.gt-table td:first-child{position:sticky;left:0;z-index:3;max-width:32vw;white-space:normal;min-width:min(230px,40vw)}
+.gt-table td:first-child{background:white}
+.gt-table th:first-child{z-index:6}
+.gt-table td:last-child{white-space:normal;min-width:285px}
+.gt-parent,.gt-parent td:first-child{font-weight:700;background:#e2f0f2}
+.gt-table button{font:inherit;cursor:pointer;background:transparent;color:#075f77;padding:0;text-align:left;border:0;text-decoration:underline}
+.gt-table tr:hover td{background-color:#fff7da}
+.gt-axis{display:flex;font-size:11px}
+.gt-axis span{flex:1;text-align:center}
+.gt-table th:nth-child(5),.gt-table .gt-track{padding:0}
+.gt-track{position:relative;background-image:linear-gradient(to right,#ccdade 1px,transparent 1px)}
+.gt-track i{position:absolute;display:block;border-radius:3px;top:19%;height:24%;background:#9bb5dc}
+.gt-track .gt-actual,.gt-track .gt-late{top:55%;background:#008071}
+.gt-track .gt-late{background:#bc4b22}
+.gt-track .gt-now{background:#dc7b30;top:0;height:100%;width:2px}
+.gt-key{font-size:13px;color:#456370;padding:0 0 12px}
+#calendar-editor{max-width:min(510px,90vw);border:1px solid #aac2cc;border-radius:12px}
+#calendar-editor label{display:grid;margin:8px 0}
+@media print{.gt-scroll{max-height:none;overflow:visible}.gt-table{font-size:10px}.gt-table tr{break-inside:avoid}.gt-tools select{display:none}.gt-track i{print-color-adjust:exact}}
+
+body:has(#gantt){max-width:1540px}

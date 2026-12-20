@@ -263,6 +263,7 @@ function renderIssueTable(){
  filter.onchange=draw;add.onclick=()=>edit();draw();
 }
 function render(){
+ if(!state)return;
  renderIssueTable();
  const q=$('search').value.toLowerCase(),category=$('category').value,showRetired=$('show-retired').checked,instructionFilter=$('instruction-filter').value;
  const hidden=showRetired?0:state.projects.filter(isRetiredProject).length;
@@ -415,7 +416,22 @@ $('move-preview').onclick=async()=>{
 };
 $('move-close').onclick=()=>$('move-dialog').close();
 $('move-form').onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const fields=new FormData(e.target);await api('/api/ledger/move/start',{token:movePreview.token,confirmed_source:movePreview.source,confirmed_destination:movePreview.destination,closed_apps:fields.has('closed_apps'),confirmed_move:fields.has('confirmed_move'),git_reviewed:fields.has('git_reviewed')});$('move-dialog').close();$('move-feedback').textContent='移動を開始しました。進捗は詳細画面に表示します。';await load();}catch(err){$('move-message').textContent=err.message;}finally{button.disabled=false;}};
-load().catch(e=>message(e.message,true));
+async function loadList(){
+ const retry=$('retry-list');
+ retry.disabled=true;
+ $('count').textContent='読み込み中…';
+ try{
+  await load();
+  message('');
+  retry.hidden=true;
+ }catch(error){
+  message(error.message,true);
+  $('count').textContent='台帳を取得できませんでした。';
+  retry.hidden=false;
+ }finally{retry.disabled=false;}
+}
+$('retry-list').onclick=loadList;
+loadList();
 
 $('list').addEventListener('click',e=>{const button=e.target.closest('button[data-project-id]');if(!button)return;try{openProjectDetails(state.projects.find(p=>p.id===button.dataset.projectId));}catch(err){const error=node('p','詳細画面を開けません：'+err.message,'error');button.parentElement.append(error);message(error.textContent,true);}});
 
@@ -434,3 +450,10 @@ for(const b of document.querySelectorAll('[data-ledger-tab]')){
  if(e.key==='ArrowRight')next=all[(i+1)%all.length];else if(e.key==='ArrowLeft')next=all[(i+all.length-1)%all.length];else if(e.key==='Home')next=all[0];else if(e.key==='End')next=all.at(-1);
  if(next){e.preventDefault();selectLedgerTab(next.dataset.ledgerTab);next.focus();}};
 }
+
+$('clear-filters').onclick=()=>{
+  for(const id of ['search','category','instruction-filter'])$(id).value='';
+  $('show-retired').checked=false;
+  render();
+  $('search').focus();
+};
